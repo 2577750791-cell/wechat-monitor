@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>微信智能监控 - 实时看板</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部栏 ===== */
+        .header {
+            background: linear-gradient(135deg, #07C160 0%, #06AD56 100%);
+            color: white;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.18);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* ===== 统计卡片 ===== */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .stat-card .num {
+            font-size: 24px;
+            font-weight: 700;
+            color: #07C160;
+        }
+
+        .stat-card .label {
+            font-size: 11px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .stat-card.chat .num { color: #07C160; }
+        .stat-card.group .num { color: #576B95; }
+        .stat-card.moments .num { color: #FF6B35; }
+
+        /* ===== 消息列表 ===== */
+        .message-list {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 12px 20px;
+        }
+
+        .message-card {
+            background: white;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border-left: 4px solid #07C160;
+            animation: slideIn 0.3s ease-out;
+            transition: transform 0.15s;
+        }
+
+        .message-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .message-card.source-chat { border-left-color: #07C160; }
+        .message-card.source-group { border-left-color: #576B95; }
+        .message-card.source-moments { border-left-color: #FF6B35; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .msg-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .msg-tag.tag-chat { background: #E8F8EE; color: #067D34; }
+        .msg-tag.tag-group { background: #E9ECF6; color: #4A5FA0; }
+        .msg-tag.tag-moments { background: #FFF0EB; color: #C94A20; }
+
+        .msg-time {
+            font-size: 11px;
+            color: #bbb;
+        }
+
+        .msg-keyword {
+            display: inline-block;
+            background: #FFF7E6;
+            color: #B88200;
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .msg-phone {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #E8F4FD;
+            color: #0078D4;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 6px;
+            margin-right: 8px;
+            cursor: pointer;
+            user-select: all;
+        }
+
+        .msg-content {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #444;
+            word-break: break-all;
+        }
+
+        .msg-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .btn-copy {
+            font-size: 11px;
+            padding: 4px 12px;
+            border: 1px solid #ddd;
+            border-radius: 14px;
+            background: #fafafa;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-copy:hover {
+            background: #07C160;
+            color: white;
+            border-color: #07C160;
+        }
+
+        .btn-copy.copied {
+            background: #07C160;
+            color: white;
+            border-color: #07C160;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #ccc;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* ===== 筛选栏 ===== */
+        .filter-bar {
+            max-width: 600px;
+            margin: 12px auto 0;
+            padding: 0 12px;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            font-size: 12px;
+            padding: 5px 14px;
+            border-radius: 16px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #666;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .filter-btn.active {
+            background: #07C160;
+            color: white;
+            border-color: #07C160;
+        }
+
+        /* ===== 底部提示 ===== */
+        .footer-tip {
+            text-align: center;
+            padding: 16px;
+            color: #bbb;
+            font-size: 11px;
+        }
+
+        /* ===== 手动添加消息（演示用）===== */
+        .manual-add {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 12px;
+        }
+
+        .add-form {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .add-form input,
+        .add-form select {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .add-form button {
+            padding: 8px 16px;
+            background: #07C160;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<div class="header">
+    <div class="header-top">
+        <h1><span class="status-dot"></span>微信智能监控看板</h1>
+        <div id="connectionStatus" style="font-size:12px;opacity:0.85;">等待连接...</div>
+    </div>
+    <div class="stats-row">
+        <div class="stat-item"><span class="stat-num" id="totalCount">0</span> 条总记录</div>
+        <div class="stat-item">今日 <span class="stat-num" id="todayCount">0</span></div>
+        <div class="stat-item">含手机号 <span class="stat-num" id="phoneCount">0</span></div>
+    </div>
+</div>
+
+<!-- 来源统计 -->
+<div class="stats-bar">
+    <div class="stat-card chat">
+        <div class="num" id="chatCount">0</div>
+        <div class="label">💬 聊天/群聊</div>
+    </div>
+    <div class="stat-card group">
+        <div class="num" id="groupCount">0</div>
+        <div class="label">👥 群聊消息</div>
+    </div>
+    <div class="stat-card moments">
+        <div class="num" id="momentsCount">0</div>
+        <div class="label">🌈 朋友圈</div>
+    </div>
+</div>
+
+<!-- 筛选 -->
+<div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">全部 (0)</button>
+    <button class="filter-btn" data-filter="chat">聊天/群聊</button>
+    <button class="filter-btn" data-filter="moments">朋友圈</button>
+    <button class="filter-btn" data-filter="phone">有手机号</button>
+</div>
+
+<!-- 消息列表 -->
+<div class="message-list" id="messageList"></div>
+
+<!-- 底部 -->
+<div class="footer-tip">
+    数据来自微信监控App · 自动刷新 · 支持手动添加测试
+</div>
+
+<script>
+// =====================================================
+//  数据存储
+// =====================================================
+let messages = [];  // 所有消息
+
+// 从localStorage恢复数据
+function loadFromStorage() {
+    try {
+        const saved = localStorage.getItem('wechat_monitor_messages');
+        if (saved) messages = JSON.parse(saved);
+    } catch(e) {}
+}
+
+// 保存到localStorage
+function saveToStorage() {
+    try {
+        localStorage.setItem('wechat_monitor_messages', JSON.stringify(messages));
+    } catch(e) {}
+}
+
+// =====================================================
+//  添加消息（从手机推送 或 手动输入）
+// =====================================================
+function addMessage(msg) {
+    // 标准化来源类型
+    let sourceType = msg.sourceType || '聊天/群聊';
+    
+    // 确保sourceType映射正确
+    if (sourceType === '微信') sourceType = '聊天/群聊';
+    
+    const record = {
+        keyword: msg.keyword || '',
+        content: msg.content || '',
+        phone: msg.phone || '',
+        timestamp: msg.timestamp || new Date().toLocaleString('zh-CN'),
+        sourceType: sourceType,
+        id: Date.now() + Math.random().toString().slice(-6)
+    };
+    
+    messages.unshift(record);  // 最新的在前面
+    saveToStorage();
+    renderMessages();
+}
+
+// =====================================================
+//  渲染消息列表
+// =====================================================
+let currentFilter = 'all';
+
+function renderMessages() {
+    const container = document.getElementById('messageList');
+    
+    // 过滤
+    let filtered = messages;
+    if (currentFilter === 'chat') {
+        filtered = messages.filter(m => m.sourceType === '聊天/群聊');
+    } else if (currentFilter === 'moments') {
+        filtered = messages.filter(m => m.sourceType === '朋友圈');
+    } else if (currentFilter === 'phone') {
+        filtered = messages.filter(m => m.phone && m.phone.length >= 11);
+    }
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📱</div>
+                <div>暂无捕获信息</div>
+                <div style="margin-top:6px;font-size:12px;">开启App后，匹配关键词且含手机号的消息会自动显示在这里</div>
+            </div>`;
+        updateStats();
+        return;
+    }
+
+    let html = '';
+    filtered.forEach(m => {
+        const sourceClass = m.sourceType === '朋友圈' ? 'source-moments' : 
+                             (m.sourceType.includes('群') ? 'source-group' : 'source-chat');
+        const tagClass = m.sourceType === '朋友圈' ? 'tag-moments' : 
+                         (m.sourceType.includes('群') ? 'tag-group' : 'tag-chat');
+        const tagIcon = m.sourceType === '朋友圈' ? '🌈' : 
+                        (m.sourceType.includes('群') ? '👥' : '💬');
+        
+        const phoneHtml = m.phone ? `<span class="msg-phone" onclick="copyText('${m.phone}')">📞 ${m.phone}</span>` : '';
+
+        html += `
+        <div class="message-card ${sourceClass}">
+            <div class="msg-header">
+                <span class="msg-tag ${tagClass}">${tagIcon} ${m.sourceType}</span>
+                <span class="msg-time">${m.timestamp}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="msg-keyword">#${m.keyword}</span>
+                ${phoneHtml}
+            </div>
+            <div class="msg-content">${escapeHtml(m.content)}</div>
+            <div class="msg-actions">
+                <button class="btn-copy" onclick="copyMessage(this, '${escapeAttr(m.content)}')">复制内容</button>
+                ${m.phone ? `<button class="btn-copy" onclick="copyText('${m.phone}')">复制手机号</button>` : ''}
+                <button class="btn-copy" onclick="deleteMessage('${m.id}')">删除</button>
+            </div>
+        </div>`;
+    });
+
+    container.innerHTML = html;
+    updateStats();
+    updateFilterCounts();
+}
+
+// =====================================================
+//  统计更新
+// =====================================================
+function updateStats() {
+    document.getElementById('totalCount').textContent = messages.length;
+    
+    // 今日数量
+    const today = new Date().toISOString().slice(0, 10);
+    const todayMsgs = messages.filter(m => m.timestamp && m.timestamp.startsWith(today.replace(/-/g, '-')) ||
+                                          m.timestamp.includes(new Date().getMonth()+1 + '/') && m.timestamp.includes(new Date().getDate()));
+    document.getElementById('todayCount').textContent = todayMsgs.length;
+    
+    // 有手机号的数量
+    document.getElementById('phoneCount').textContent = messages.filter(m => m.phone && m.phone.length >= 11).length;
+    
+    // 各来源统计
+    const chats = messages.filter(m => m.sourceType === '聊天/群聊').length;
+    const moments = messages.filter(m => m.sourceType === '朋友圈').length;
+    document.getElementById('chatCount').textContent = chats;
+    document.getElementById('groupCount').textContent = chats;
+    document.getElementById('momentsCount').textContent = moments;
+}
+
+function updateFilterCounts() {
+    const btns = document.querySelectorAll('.filter-btn');
+    btns.forEach(btn => {
+        const filter = btn.dataset.filter;
+        let count = messages.length;
+        if (filter === 'chat') count = messages.filter(m => m.sourceType === '聊天/群聊').length;
+        else if (filter === 'moments') count = messages.filter(m => m.sourceType === '朋友圈').length;
+        else if (filter === 'phone') count = messages.filter(m => m.phone && m.phone.length >= 11).length;
+        btn.textContent = btn.textContent.split('(')[0].trim() + ` (${count})`;
+    });
+}
+
+// =====================================================
+//  工具函数
+// =====================================================
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function escapeAttr(text) {
+    if (!text) return '';
+    return text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('✅ 已复制: ' + text);
+    });
+}
+
+function copyMessage(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.textContent = '复制内容';
+        }, 1500);
+    });
+}
+
+function deleteMessage(id) {
+    messages = messages.filter(m => m.id != id);
+    saveToStorage();
+    renderMessages();
+}
+
+function showToast(msg) {
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:8px 20px;border-radius:20px;font-size:13px;z-index:9999;animation:fadeInOut 2s;';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+}
+
+// =====================================================
+//  筛选按钮事件
+// =====================================================
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderMessages();
+    });
+});
+
+// =====================================================
+//  API接收接口（供手机App POST推送）
+// =====================================================
+
+// 如果是作为API服务运行，需要配合后端服务器
+// 这里提供模拟接收功能 + 本地存储
+
+// 模拟：通过URL参数或postMessage接收
+window.addEventListener('message', function(event) {
+    try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (data && data.keyword && data.content) {
+            addMessage(data);
+        }
+    } catch(e) {}
+});
+
+// =====================================================
+//  初始化
+// =====================================================
+loadFromStorage();
+renderMessages();
+
+// 模拟连接状态
+document.getElementById('connectionStatus').textContent = '● 本地模式运行中';
+document.getElementById('connectionStatus').style.color = '#90EE90';
+
+console.log('%c 微信智能监控看板已启动 ', 'background:#07C160;color:white;padding:4px 12px;border-radius:4px;');
+console.log('使用方法：将此页面部署到服务器，配置App中的网页地址即可接收推送');
+
+</script>
+</body>
+</html>

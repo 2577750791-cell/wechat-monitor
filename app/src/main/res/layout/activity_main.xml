@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2F2F5">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- ====== 顶部状态卡片 ====== -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:text="📱 微信智能监控 v1.0"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="8dp"/>
+
+                <TextView
+                    android:id="@+id/tv_status"
+                    android:text="检测中..."
+                    android:textSize="15sp"
+                    android:layout_marginBottom="12dp"/>
+
+                <Button
+                    android:id="@+id/btn_go_settings"
+                    android:text="🔧 去设置页面开启无障碍服务"
+                    android:textSize="13sp"
+                    style="?attr/materialButtonOutlinedStyle"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ====== 监控关键词（正向）===== -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:text="🔍 监控关键词（出现这些词的消息会抓取）"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#07C160"
+                    android:layout_marginBottom="6dp"/>
+
+                <EditText
+                    android:id="@+id/et_keywords"
+                    android:hint="订单,发货,收货,付款,报价,咨询,地址,采购,询价"
+                    android:inputType="textMultiLine"
+                    android:maxLines="4"
+                    android:minHeight="80dp"
+                    android:background="@android:drawable/edit_text"
+                    android:padding="10dp"
+                    android:textSize="14sp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ====== 屏蔽关键词（负面）===== -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:text="🚫 屏蔽关键词（出现这些词的消息直接丢弃）"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#E64340"
+                    android:layout_marginBottom="6dp"/>
+
+                <EditText
+                    android:id="@+id/et_negative_keywords"
+                    android:hint="广告,推广,刷单,诈骗,中奖,兼职,贷款,代理,拉群,加微信"
+                    android:inputType="textMultiLine"
+                    android:maxLines="3"
+                    android:minHeight="60dp"
+                    android:background="@android:drawable/edit_text"
+                    android:padding="10dp"
+                    android:textSize="14sp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ====== 过滤条件 ====== -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:text="⚙️ 过滤条件"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="10dp"/>
+
+                <!-- 必须包含手机号 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="8dp">
+
+                    <Switch
+                        android:id="@+id/switch_require_phone"
+                        android:checked="true"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:text="📱 必须包含手机号才保存"
+                        android:textSize="14sp"/>
+                </LinearLayout>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ====== 存储方式 ====== -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:text="💾 数据存储方式"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="10dp"/>
+
+                <!-- 剪贴板 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
+
+                    <Switch
+                        android:id="@+id/switch_clipboard"
+                        android:checked="false"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:text="📋 复制到剪贴板（自动复制最新一条）"
+                        android:textSize="14sp"/>
+                </LinearLayout>
+
+                <!-- 备忘录 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
+
+                    <Switch
+                        android:id="@+id/switch_memo"
+                        android:checked="true"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:text="📝 存入备忘文件（按天分文件保存）"
+                        android:textSize="14sp"/>
+                </LinearLayout>
+
+                <!-- 推送到网页 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
+
+                    <Switch
+                        android:id="@+id/switch_web"
+                        android:checked="false"
+                        android:layout_marginEnd="10dp"/>
+
+                    <TextView
+                        android:text="🌐 推送到网页（需配置网址）"
+                        android:textSize="14sp"/>
+                </LinearLayout>
+
+                <!-- 网页地址 -->
+                <EditText
+                    android:id="@+id/et_web_url"
+                    android:hint="http://你的服务器/api/messages"
+                    android:inputType="textUri"
+                    android:enabled="false"
+                    android:alpha="0.5"
+                    android:backgroundTint="#CCCCCC"
+                    android:padding="10dp"
+                    android:textSize="13sp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ====== 操作按钮 ====== -->
+        <Button
+            android:id="@+id/btn_save_config"
+            android:text="✅ 保存配置并生效"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#07C160"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:textSize="15sp"
+            android:textStyle="bold"/>
+
+        <!-- ====== 查看记录区域 ====== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="6dp">
+
+            <Button
+                android:id="@+id/btn_view_memos"
+                android:text="📂 查看备忘录"
+                android:textSize="12sp"
+                style="?attr/materialButtonOutlinedStyle"
+                android:minWidth="110dp"
+                android:minHeight="36dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="0"/>
+
+            <Button
+                android:id="@+id/btn_clear_messages"
+                android:text="🗑️ 清空记录"
+                android:textSize="12sp"
+                style="?attr/materialButtonOutlinedStyle"
+                android:minWidth="100dp"
+                android:minHeight="36dp"
+                android:layout_weight="1"/>
+
+        </LinearLayout>
+
+        <!-- ====== 已捕获消息列表 ====== -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            app:cardCornerRadius="10dp"
+            app:cardElevation="2dp"
+            xmlns:app="http://schemas.android.com/apk/res-auto">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tv_message_count"
+                    android:text="已捕获有效信息 (0 条)"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="8dp"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_messages"
+                    android:layout_width="match_parent"
+                    android:layout_height="350dp"
+                    android:nestedScrollingEnabled="true"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+
+</ScrollView>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主题 -->
+    <style name="Theme.WeChatMonitor" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">#07C160</item>
+        <item name="colorPrimaryVariant">#06AD56</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">@color/status_bar_color</item>
+    </style>
+
+    <color name="status_bar_color">#06AD56</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_page">#F2F2F2</color>
+    <color name="text_primary">#333333</color>
+    <color name="text_secondary">#888888</color>
+    <color name="accent_green">#07C160</color>
+    <color name="accent_red">#E64340</color>
+    <color name="divider">#EEEEEE</color>
+</resources>

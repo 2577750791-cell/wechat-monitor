@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">微信监控</string>
+    <string name="service_description">
+        微信消息关键词监控服务。\n
+        开启后可自动抓取微信聊天中的关键词消息并保存/发送到网页。
+    </string>
+    
+    <string name="btn_start_service">开启监控服务</string>
+    <string name="btn_stop_service">停止监控服务</string>
+    <string name="btn_go_settings">去设置页面开启</string>
+    <string name="service_status_running">✅ 服务运行中</string>
+    <string name="service_status_stopped">⏹️ 服务已停止</string>
+    <string name="service_status_not_enabled">❌ 服务未启用</string>
+    <string name="label_keywords">监控关键词（用逗号分隔）</string>
+    <string name="label_web_url">接收数据的网页地址</string>
+    <string name="label_local_storage">本地保存开关</string>
+    <string name="label_send_to_web">发送到网页</string>
+    <string name="hint_keywords">转账,红包,订单,地址,电话</string>
+    <hint_web_url>http://你的域名:端口/api/messages</hint_web_url>
+    <string name="btn_save_config">保存配置</string>
+    <string name="title_captured_messages">已捕获的消息（%d条）</string>
+    <string name="btn_clear_messages">清空记录</string>
+    <string name="toast_saved">配置已保存</string>
+    <string name="msg_no_data">暂无捕获的消息</string>
+</resources>
